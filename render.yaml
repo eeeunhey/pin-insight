@@ -1,0 +1,11 @@
+# Render 설정 (배포 안내.md). New → Blueprint 로 이 저장소를 고르면 아래대로 만들어진다
+services:
+  - type: web
+    name: pin-insight-server
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -X utf8 demo.py
+    envVars:
+      - key: ALLOW_ORIGINS   # Cloudflare 사이트 주소. 만들 때 Render가 물어본다
+        sync: false
