@@ -696,7 +696,7 @@ function say(text,isError=false){msg.textContent=text;msg.classList.toggle('err'
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(go.getAttribute('aria-disabled')==='true')return;
  const url=input.value.trim();
- if(!/^https?:\/\/([a-z]+\.)?pinterest\.[a-z.]+\//i.test(url))return say('pinterest.com 주소를 넣어 주세요. 예: https://www.pinterest.com/내아이디/',true);
+ if(!/^https?:\/\/(pin\.it\/|([a-z]+\.)?pinterest\.[a-z.]+\/)/i.test(url))return say('핀터레스트 주소를 넣어 주세요. 앱에서 공유한 pin.it 주소도 돼요.',true);
  // 더블클릭으로 연 파일(file://)은 서버가 없으니 예시 리포트. 서버로 열면 실제로 읽는다
  if(PACKED&&PACKED.report&&location.protocol==='file:'){say('');return render({...PACKED.report,source:'sample'})}
  const kept=loadLast();

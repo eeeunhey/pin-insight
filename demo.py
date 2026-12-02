@@ -17,7 +17,9 @@ import webbrowser
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import quote, unquote, urlparse
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, unquote, urljoin, urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from analyze import STOP, color_name, shape, site
 
@@ -33,11 +35,43 @@ class Problem(Exception):
     """사용자에게 그대로 보여 줄 문장."""
 
 
+PIN_HOST = r"([a-z]+\.)?pinterest\.[a-z.]+"
+
+
+class _NoFollow(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None  # 저절로 따라가지 않는다. 한 번씩 주소를 확인하며 따라간다
+
+
+def expand(url):
+    """앱 공유 주소(pin.it/…) → 실제 핀터레스트 주소. 핀터레스트 주소로만 따라간다."""
+    opener = build_opener(_NoFollow)
+    for _ in range(4):
+        host = urlparse(url).hostname or ""
+        if re.fullmatch(PIN_HOST, host) and host != "api.pinterest.com":
+            return url
+        if host not in ("pin.it", "api.pinterest.com"):
+            break
+        try:
+            opener.open(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=10)
+            break  # 넘겨주지 않으면 실패
+        except HTTPError as e:
+            if e.code not in (301, 302, 303, 307, 308) or not e.headers.get("Location"):
+                break
+            url = urljoin(url, e.headers["Location"])
+        except (URLError, OSError):
+            break
+    raise Problem("공유 주소를 열지 못했어요. 핀터레스트에서 프로필이나 보드 주소를 복사해 넣어 주세요.")
+
+
 def parse(url):
-    """핀터레스트 주소 → (계정, 보드 경로 or None)."""
-    u = urlparse(url.strip())
-    if u.scheme not in ("http", "https") or not re.fullmatch(r"([a-z]+\.)?pinterest\.[a-z.]+", u.hostname or ""):
-        raise Problem("pinterest.com 주소를 넣어 주세요. 예: https://www.pinterest.com/내아이디/")
+    """핀터레스트 주소 → (계정, 보드 경로 or None). 앱 공유 주소(pin.it)도 받는다."""
+    url = url.strip()
+    if (urlparse(url).hostname or "") == "pin.it":
+        url = expand(url)
+    u = urlparse(url)
+    if u.scheme not in ("http", "https") or not re.fullmatch(PIN_HOST, u.hostname or ""):
+        raise Problem("핀터레스트 주소를 넣어 주세요. 앱에서 공유한 pin.it 주소도 돼요.")
     parts = [p for p in u.path.split("/") if p]
     if not parts or parts[0] in NOT_USERS or not re.fullmatch(r"[A-Za-z0-9_.-]{1,40}", parts[0]):
         raise Problem("프로필이나 보드 주소를 넣어 주세요. 핀 하나의 주소로는 분석할 수 없어요.")
