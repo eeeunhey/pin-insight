@@ -49,6 +49,8 @@ def packed_page(src=SRC):
 
 
 SITE = demo.HERE / "site"
+# 공개판 "직접 해 보기"가 부를 핀 서버(Render) 주소. 예: "https://pin-insight-server.onrender.com". 비어 있으면 안내만 나온다
+API = ""
 
 
 def public_pages():
@@ -61,7 +63,7 @@ def public_pages():
     report = {**demo.summarize(demo.collect(user, None)[0]), "user": user, "board": None, "picks": []}
 
     def pack(src, data):
-        body = json.dumps({**data, "public": True, "assets": []}, ensure_ascii=False).replace("</", "<\\/")
+        body = json.dumps({**data, "public": True, "api": API, "assets": []}, ensure_ascii=False).replace("</", "<\\/")
         html = (demo.HERE / src).read_text(encoding="utf-8")
         assert "pinimg.com" not in body
         return html.replace("</head>", f"<script>window.PIN_DATA={body}</script></head>")

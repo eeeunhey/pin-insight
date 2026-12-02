@@ -26,7 +26,12 @@ from analyze import STOP, color_name, shape, site
 HERE = Path(__file__).parent
 PINS_ROOT = HERE / "pins" / "pinterest"
 SHOWCASE = HERE / "ref" / "showcase.json"
-PORT = 8766
+# Render 같은 서버에서는 PORT 를 정해 준다. 없으면 내 컴퓨터 데모 (127.0.0.1:8766)
+ON_SERVER = "PORT" in os.environ
+PORT = int(os.environ.get("PORT", 8766))
+SERVER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")  # Render 가 넣어 주는 내 서버 주소
+# 이 서버를 불러도 되는 화면 주소들 (Render 환경 변수 ALLOW_ORIGINS, 쉼표로 여러 개). 예: https://pin-insight.xxx.workers.dev
+ALLOW_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("ALLOW_ORIGINS", "").split(",") if o.strip()}
 NOT_USERS = {"pin", "search", "ideas", "today", "settings", "business", "_"}
 busy = threading.Lock()  # 한 번에 하나만 모음 (핀터레스트에 요청이 몰리지 않게)
 
@@ -244,17 +249,36 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def cors(self):
+        """허락한 화면 주소(ALLOW_ORIGINS)에서 온 요청에만 답을 읽게 해 준다"""
+        origin = self.headers.get("Origin", "")
+        if origin in ALLOW_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        return origin in ALLOW_ORIGINS
+
     def reply(self, code, body, ctype="application/json; charset=utf-8"):
         data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
+        self.cors()
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
     def local_only(self):
-        # 다른 웹사이트가 내 PC의 이 서버를 몰래 부르는 것(DNS rebinding) 막기
-        return self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+        # 다른 웹사이트가 내 PC의 이 서버를 몰래 부르는 것(DNS rebinding) 막기. 서버에서는 내 서버 주소만
+        return self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}", SERVER_HOST)
+
+    def do_OPTIONS(self):
+        # 다른 주소의 화면(Cloudflare)이 JSON 을 보내기 전에 묻는 확인 요청
+        self.send_response(204 if urlparse(self.path).path == "/api/report" else 404)
+        if self.cors():
+            self.send_header("Access-Control-Allow-Methods", "POST")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_GET(self):
         if not self.local_only():
@@ -314,6 +338,9 @@ def check():
 if __name__ == "__main__":
     check()
     url = f"http://127.0.0.1:{PORT}"
+    if ON_SERVER:  # Render: 밖에서 들어오는 요청을 받고, 브라우저는 열지 않는다
+        print(f"pin insight 서버: {SERVER_HOST or '0.0.0.0'}:{PORT}, 허락한 화면: {sorted(ALLOW_ORIGINS) or '없음'}", flush=True)
+        ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
     try:
         server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError:

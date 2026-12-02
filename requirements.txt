@@ -1,0 +1,2 @@
+# Render 가 설치하는 것 (배포 안내.md)
+gallery-dl
