@@ -48,11 +48,14 @@ def main():
     html = packed_page()
     DIST.mkdir(exist_ok=True)
     PAGE.write_text(html, encoding="utf-8")
-    # 유료 리포트 예시 (테스트 때 보여 주는 용). 대표 본인 보드와 남의 핀 사진 주소가 들어 있어 zip에는 넣지 않는다
-    (DIST / "예시-리포트.html").write_text(packed_page("sample-report.html"), encoding="utf-8")
+    # 예시 리포트. 소개 화면이 창으로 띄운다 (대표님 요청 2026-12-02). 데이터는 소개 화면에 이미 든 것과 같다
+    rep = packed_page("sample-report.html")
+    (DIST / "취향-리포트.html").write_text(rep, encoding="utf-8")
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(PAGE.name, html)
         z.write(DIST / "과제회고.md", "과제회고.md")
+        z.writestr("취향-리포트.html", rep)
+        z.writestr("서버판/sample-report.html", rep)  # 서버의 /report-sample. 데이터가 파일 안에 있어 pins/ 없이도 열림
         z.writestr("서버판/demo.html", html)  # 서버도 이 파일을 보여 준다. 사례는 파일 안 데이터, 리포트는 실제로 읽음
         for f in ("demo.py", "analyze.py", "데모 열기.bat"):
             z.write(demo.HERE / f, f"서버판/{f}")

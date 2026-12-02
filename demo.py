@@ -162,16 +162,16 @@ def advice(colors, shapes, sites):
     tips = []
     calm = sum(colors[k] for k in ("흰색/아이보리", "회색", "베이지/갈색")) / (sum(colors.values()) or 1)
     if calm >= 0.5:
-        tips.append(f"밝고 조용한 색이 {round(calm * 100)}%예요. 바탕과 글자는 차분하게 두고, 강조 색은 한 가지만 써 보세요.")
+        tips.append(f"밝고 조용한 색이 {round(calm * 100)}%예요. 바탕과 글자는 차분하게 두고 강조 색은 한 가지만 써 보세요.")
     elif colors:
         tips.append(f"{colors.most_common(1)[0][0]} 계열을 가장 많이 골랐어요. 이 색을 대표 색으로 잡아 보세요.")
     if shapes and shapes.most_common(1)[0][0] == "세로형":
-        tips.append("세로 사진을 가장 많이 저장했어요. 인스타그램 게시물은 세로형(4:5)을 기본으로 잡아 보세요.")
+        tips.append("세로 사진을 가장 많이 저장했어요. 인스타그램 게시물도 4:5 세로로 만들어 보세요.")
     elif shapes:
         tips.append(f"{shapes.most_common(1)[0][0]} 사진을 가장 많이 저장했어요. 이 비율을 기본 틀로 잡아 보세요.")
     ref = [d for d in ("behance.net", "dribbble.com", "notefolio.net") if sites[d]]
     if ref:
-        tips.append(f"{', '.join(ref)}에서 저장한 핀이 있어요. 디자이너들의 작업을 즐겨 참고하니, 잘 정돈된 레이아웃이 어울려요.")
+        tips.append(f"{', '.join(ref)}에서 저장한 핀도 있어요. 이런 작업을 참고한다면 반듯하게 정리한 화면이 어울려요.")
     return tips
 
 
@@ -198,7 +198,7 @@ def showcase():
 
     stats = summarize(collect(user, None)[0])
     return {
-        "user": user, "essence": data["essence"], "essence_sub": data["essence_sub"],
+        "user": user, "essence": data["essence"], "essence_sub": data["essence_sub"], "prompt": data.get("prompt", ""),
         "pins": stats["pins"], "boards": stats["boards"], "colors": stats["colors"], "shapes": stats["shapes"],
         "hero": pins(data["hero"]),
         "found": [{**f, "refs": pins(f["refs"])} for f in data["found"]],
@@ -226,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_only():
             return self.reply(403, {"error": "허용되지 않은 주소예요."})
         path = urlparse(self.path).path
-        page = {"/": "demo.html", "/movo": "demo-movo.html", "/v2": "pin-insight-v2.html", "/report-sample": "sample-report.html"}.get(path)
+        page = {"/": "pin-insight-v2.html", "/v2": "pin-insight-v2.html", "/old": "demo.html", "/movo": "demo-movo.html", "/report-sample": "sample-report.html"}.get(path)
         if page:
             return self.reply(200, (HERE / page).read_bytes(), "text/html; charset=utf-8")
         if m := re.fullmatch(r"/assets/([a-z0-9-]+\.webp)", path):  # 생성 이미지 (pin-insight-v2). 이름 모양을 막아 다른 폴더로 못 나감
