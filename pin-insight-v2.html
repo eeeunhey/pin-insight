@@ -169,25 +169,17 @@ ul,ol{margin:0;padding:0;list-style:none}
 .about h2{font-weight:700;font-size:clamp(1.5rem,3vw,2.6rem);line-height:1.38;letter-spacing:-.03em;margin:0 auto;max-width:56rem;text-wrap:balance}
 .about h2 .w{color:var(--muted2)}
 
-/* ---------- C 하나의 취향 (리포트 00·03·04를 종이 한 장에) ---------- */
-.mine{padding:1rem 0 5rem}
-.sheet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1.5rem 3rem;padding:2.5rem 3rem 2rem}
-.lrow{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:1rem;flex-wrap:wrap}
-.lrow .mono{font-size:11px;color:var(--muted)}
-.ess{font-size:clamp(1.6rem,2.6vw,2.2rem);font-weight:700;letter-spacing:-.035em;line-height:1.3}
-.ess-sub{color:var(--muted);margin-top:1rem;font-size:.95rem}
-.pats li{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--cream2)}
-.pats li:first-child{padding-top:0}
-.pats .pn{font:500 12px var(--mono);color:var(--rust)}
-.pats .pt{font-weight:600;font-size:1.02rem;letter-spacing:-.01em}
-.pats .pu{font-size:13px;color:var(--muted);margin-top:.125rem}
-.pev{display:flex;gap:4px}
-.pev a{display:block}
-.pev img{width:44px;aspect-ratio:4/5;object-fit:cover;border-radius:2px;display:block;background:var(--cream2)}
-.fil{display:flex;flex-wrap:wrap;gap:.375rem 1rem;align-items:center;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem;margin-top:2rem}
-.fil .lab{width:100%}
-.fil s{text-decoration-color:var(--muted2)}
-.fil s:before{content:"× ";text-decoration:none;display:inline-block;margin-right:.125rem}
+/* ---------- C 실제 리포트 안쪽: 리포트 페이지를 그대로 찍은 이미지 (assets/report-p00·03·05.webp) ---------- */
+.mine{padding:2rem 0 5rem}
+.pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;margin-top:2rem;align-items:start}
+.pcol{display:grid;gap:1.5rem}
+.pg{display:block;position:relative;border-radius:var(--paper-r);box-shadow:var(--lift);overflow:hidden;background:var(--paper);transition:translate .3s ease}
+.pg:hover{translate:0 -4px}
+.pg img{width:100%;height:auto;display:block}
+.pg-tall{aspect-ratio:920 / 860}
+.pg-tall img{height:100%;object-fit:cover;object-position:top}
+.pg-tall:after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--paper));pointer-events:none}
+.pg-more{position:absolute;left:50%;bottom:1.25rem;translate:-50% 0;z-index:1;font-size:13px;font-weight:600;padding:.375rem .875rem;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
 
 /* ---------- D 네 곳에 쓰기 (같은 팔레트·같은 글꼴로 그린 네 화면) ---------- */
 .use{padding:5rem 0;background:var(--paper);border-block:1px solid var(--line)}
@@ -329,7 +321,7 @@ th{font-size:12px;font-weight:700}
  .ft .top{grid-template-columns:1fr}
  .fcol{border-left:0}.fcol>div:first-child{padding-left:0}
  .hgrid{grid-template-columns:minmax(0,1fr);gap:2.5rem}
- .sheet{grid-template-columns:minmax(0,1fr);padding:1.5rem 1.25rem}
+ .pages{grid-template-columns:minmax(0,1fr)}
  .ugrid,.pgrid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){
@@ -344,7 +336,6 @@ th{font-size:12px;font-weight:700}
  .ob-prm{display:none}
  .palk code{display:none}
  .hnote{justify-content:flex-start;flex-wrap:wrap}
- .pats li{grid-template-columns:1.75rem minmax(0,1fr)}.pev{grid-column:2}.pev img{width:36px}
  .stage{height:16rem}
  .pline code{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
  .pc{padding:1.5rem}
@@ -365,7 +356,7 @@ th{font-size:12px;font-weight:700}
 <div class="ovl" id="ovl"></div>
 <nav class="panel" id="panel" aria-label="메뉴">
  <div class="pcols">
-  <div><div class="plab">메뉴</div><div class="pbig"><a href="#mine">찾아 드리는 취향</a><a href="#use">네 곳에 쓰기</a><a href="#price">받는 것과 가격</a><a href="#try">내 보드로 해 보기</a></div></div>
+  <div><div class="plab">메뉴</div><div class="pbig"><a href="#mine">실제 리포트 안쪽</a><a href="#use">네 곳에 쓰기</a><a href="#price">받는 것과 가격</a><a href="#try">내 보드로 해 보기</a></div></div>
   <div class="psm"><div class="plab">pin insight</div><p>저장해 둔 핀에서 좋아하는 느낌을 찾아 AI 프롬프트로 써 드려요.</p><p style="margin-top:12px">핀터레스트와 관계없는 개인 서비스예요.</p></div>
  </div>
  <div class="pfoot"><span>보드 주소 하나면 시작할 수 있어요.</span><a class="btn" href="#try"><span class="i i-link" aria-hidden="true"></span>내 보드로 해 보기</a></div>
@@ -389,11 +380,15 @@ th{font-size:12px;font-weight:700}
   <h2 id="abt">저도 레퍼런스는 많이 찾아요. 영상 편집도 이렇게 해 보고 싶었고, 이런 썸네일도 만들고 싶었어요. 그런데 막상 적용을 못 했어요. 그래서 제가 모아 둔 핀부터 한 장씩 들여다봤어요.</h2>
  </section>
 
- <section class="mine wrap" id="mine" aria-label="찾아 드리는 취향">
-  <div class="paper sheet" id="sheet">
-   <div class="lrow"><span class="lab"><b>00</b>한 줄로 · <b>03</b>자꾸 저장한 것</span><span class="mono">Insight Report</span></div>
-   <div><p class="ess" id="ess"></p><p class="ess-sub" id="ess-sub"></p><p class="fil" id="fil"></p></div>
-   <ol class="pats" id="pats"></ol>
+ <section class="mine wrap" id="mine" aria-labelledby="mine-h">
+  <h2 class="sec-h" id="mine-h">실제 리포트 안쪽</h2>
+  <p class="sec-p">제 핀으로 만든 취향 리포트를 그대로 찍었어요. 누르면 전체 리포트가 열려요.</p>
+  <div class="pages">
+   <div class="pcol">
+    <a class="pg" data-rep target="_blank" rel="noopener"><img src="assets/report-p00.webp" width="920" height="339" alt="리포트 00장 한 줄로: 조용한 바탕 위에 내 컴퓨터 바탕화면과 스크랩북이 섞인 기록" loading="lazy" decoding="async"></a>
+    <a class="pg" data-rep target="_blank" rel="noopener"><img src="assets/report-p05.webp" width="920" height="496" alt="리포트 05장 이렇게 쓸 수 있어요: 월간·연간 리캡, 장소 기록, 하루 브이로그 표지 같은 형식과 채널" loading="lazy" decoding="async"></a>
+   </div>
+   <a class="pg pg-tall" data-rep target="_blank" rel="noopener"><img src="assets/report-p03.webp" width="920" height="1487" alt="리포트 03장 자꾸 저장한 것: 컴퓨터 화면 안에 사진 넣기, 스크랩북처럼 오려 붙이기 등 6가지" loading="lazy" decoding="async"><span class="pg-more">전체 리포트 보기</span></a>
   </div>
  </section>
 
@@ -459,7 +454,7 @@ th{font-size:12px;font-weight:700}
    <h3>좋아하는 걸 말로 설명하지 못해도 괜찮아요.<br>제가 찾아서 바로 쓸 수 있게 적어 드릴게요.</h3>
    <a class="btn btn-lg" href="#try" style="margin-top:.75rem"><span class="i i-link" aria-hidden="true"></span>내 보드로 해 보기</a>
   </div>
-  <div class="fcol"><div><b>메뉴</b><a href="#mine">찾아 드리는 취향</a><a href="#use">네 곳에 쓰기</a><a href="#price">받는 것과 가격</a><a href="#try">내 보드로 해 보기</a></div><div><b>pin insight</b><p>저장만 해 둔 핀을<br>내 콘텐츠에 써요.</p></div></div>
+  <div class="fcol"><div><b>메뉴</b><a href="#mine">실제 리포트 안쪽</a><a href="#use">네 곳에 쓰기</a><a href="#price">받는 것과 가격</a><a href="#try">내 보드로 해 보기</a></div><div><b>pin insight</b><p>저장만 해 둔 핀을<br>내 콘텐츠에 써요.</p></div></div>
  </div>
  <div class="wrap fbot"><span>© 2026 pin insight</span><span>핀터레스트와 관계없는 개인 서비스예요.</span></div>
 </footer>
@@ -578,16 +573,6 @@ function buildHero(){
 /* ---------- B 고객의 말: 단어별로 차오름 ---------- */
 {const h=$('#abt');[...h.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t))f.append(t);else f.append(el('span',{className:'w',textContent:t}))});c.replaceWith(f)}})}
 
-/* ---------- C 하나의 취향 ---------- */
-const pad2=n=>String(n).padStart(2,'0');
-function buildMine(){
- if(!D.essence){$('#mine').hidden=true;return}
- $('#ess').textContent=D.essence;$('#ess-sub').textContent=D.essence_sub;
- $('#pats').replaceChildren(...D.found.map((f,i)=>el('li',{},el('span',{className:'pn',textContent:pad2(i+1)}),
-  el('div',{},el('p',{className:'pt',textContent:f.title}),el('p',{className:'pu',textContent:'→ '+f.use})),
-  div('pev',...f.refs.slice(0,3).map(p=>el('a',{href:p.pin,target:'_blank',rel:'noopener',title:'원래 핀 열기'},photo(p,'')))))));
- $('#fil').replaceChildren(el('span',{className:'lab'},el('b',{textContent:'04'}),'뺀 것'),...D.filtered.map(f=>el('s',{textContent:f.title})));
- reveal([$('#sheet')])}
 
 /* ---------- D 네 곳에 쓰기: 같은 팔레트·글꼴로 그린 화면 틀 (사진 대신 팔레트 색 면) ---------- */
 const USE=[
@@ -633,7 +618,7 @@ function buildPrice(){
   div('pc cardx kitc',...head('Insight Kit','99,000','리포트에 더해 바로 쓰는 도구 네 가지를 드려요.',1),
    el('ol',{},el('li',{},el('b',{textContent:'+'}),'Insight Report 전부 (00~05, 10)')),mini));
  reveal($$('#pgrid .pc'))}
-{const u=PACKED&&PACKED.public?'report.html':location.protocol==='file:'?'취향-리포트.html':'/report-sample';$('#rep-open').href=u}
+{const u=PACKED&&PACKED.public?'report.html':location.protocol==='file:'?'취향-리포트.html':'/report-sample';$('#rep-open').href=u;$$('[data-rep]').forEach(a=>a.href=u)}
 
 /* ---------- 부드러운 스크롤 ---------- */
 let lenis=null;
@@ -661,7 +646,7 @@ else{introEl.remove()}
 /* ---------- 데이터 받아서 그리기 ---------- */
 function boot(d){
  D={...D0,...(d||{})};
- buildHero();buildMine();buildUse();buildPrice();scenes();
+ buildHero();buildUse();buildPrice();reveal($$('#mine .pg'));scenes();
  if(G)ScrollTrigger.refresh()}
 (PACKED?Promise.resolve(PACKED.showcase):fetch('/api/showcase').then(r=>r.ok?r.json():Promise.reject())).then(boot,()=>boot(null));
 document.fonts&&document.fonts.ready.then(()=>{if(G)ScrollTrigger.refresh()});

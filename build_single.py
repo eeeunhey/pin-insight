@@ -68,7 +68,9 @@ def public_pages():
         assert "pinimg.com" not in body
         return html.replace("</head>", f"<script>window.PIN_DATA={body}</script></head>")
 
-    SITE.mkdir(exist_ok=True)
+    (SITE / "assets").mkdir(parents=True, exist_ok=True)
+    for a in ASSETS:  # 리포트 페이지 캡처 (assets/report-*.webp). 남의 핀 사진 없는 공개판에서 찍은 것
+        (SITE / "assets" / a.name).write_bytes(a.read_bytes())
     (SITE / "index.html").write_text(pack(SRC, {"showcase": show, "report": None}), encoding="utf-8")
     (SITE / "report.html").write_text(pack("sample-report.html", {"showcase": show, "report": report}), encoding="utf-8")
     print("site/index.html, site/report.html")

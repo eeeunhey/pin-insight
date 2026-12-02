@@ -265,6 +265,8 @@ if(P)draw(P.showcase,P.report);
 else fetch('/api/showcase').then(r=>r.json()).then(s=>fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:`https://www.pinterest.com/${s.user}/`})}).then(r=>r.json()).then(r=>draw(s,r)))
  .catch(()=>{$('#essence').textContent='리포트를 불러오지 못했어요. 새로고침해 주세요.'});
 }
+// 캡처용: report.html#only-4 처럼 열면 그 종이 한 장만 보인다 (소개 화면에 실제 페이지를 넣을 때 씀)
+{const m=location.hash.match(/^#only-(\d+)$/);if(m){document.querySelectorAll('.noprint.bar-top').forEach(e=>e.hidden=true);document.querySelectorAll('.doc > .sheet').forEach((e,i)=>{if(i!=+m[1])e.style.display='none'})}}
 </script>
 </body>
 </html>
