@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>pin insight 사례 캐러셀 (1080×1350)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 대표님 핀에서 찾은 무드로 만든 인스타 캐러셀 (1080×1350, 7장).
+   무드 출처: e:\pin-insight\docs\핀터레스트-분위기.md (패턴 1~6, 걸러낼 것, 한 줄 요약)
+   - 조용한 바탕 + 강조색 하나(빨강 #B5452E, 분석 문서의 daylog 강조색)
+   - 컴퓨터 화면 조각(맥 창, 폴더, 말풍선) / 스크랩북(테이프, 손글씨 라벨) / 네 귀퉁이 모노 캡션
+   남의 핀 사진은 쓰지 않는다 (인스타 게시물이 되므로). 숫자는 대표님 보드 실제 집계.
+   PNG로 뽑기: node shot.mjs <폴더> 1080 1350 s1:0 s2:1350 ... (URL=/carousel) */
+:root{--bg:#f4f1ea;--ink:#1d1914;--mut:#62594e;--line:#d9d2c6;--win:#fffdf8;--bar:#ebe6dc;--red:#B5452E;
+ --sans:"Pretendard Variable",Pretendard,sans-serif;--mono:"IBM Plex Mono","Pretendard Variable",Pretendard,monospace;--hand:"Nanum Pen Script",cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ccc;font-family:var(--sans);color:var(--ink);word-break:keep-all}
+.slide{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+.c{position:absolute;font:500 22px/1.3 var(--mono);color:var(--mut);letter-spacing:.02em}
+.c.tl{left:56px;top:48px}.c.tr{right:56px;top:48px;text-align:right}.c.bl{left:56px;bottom:48px}.c.br{right:56px;bottom:48px;text-align:right}
+h1{font-weight:800;font-size:96px;line-height:1.12;letter-spacing:-.05em}
+h2{font-weight:800;font-size:76px;line-height:1.15;letter-spacing:-.045em}
+.sub{font-size:34px;line-height:1.5;color:var(--mut);letter-spacing:-.02em;margin-top:24px}
+.red{color:var(--red)}
+.hand{font-family:var(--hand);font-size:64px;color:var(--red);line-height:1}
+/* 맥 창 */
+.win{background:var(--win);border:2px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(29,25,20,.35)}
+.win .tb{height:58px;background:var(--bar);border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:12px;padding:0 22px;font:500 22px var(--mono);color:var(--mut)}
+.win .tb i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:var(--win)}
+.win .tb i:first-child{background:var(--red);border-color:var(--red)}
+.win .tb span{margin-left:auto;margin-right:auto;transform:translateX(-30px)}
+/* 폴더 */
+.folders{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 20px;padding:44px 36px}
+.fd{display:grid;justify-items:center;gap:12px;font:500 21px var(--mono);color:var(--ink)}
+.fd b{position:relative;width:118px;height:88px;background:#cfd8e3;border-radius:8px}
+.fd b:before{content:"";position:absolute;left:0;top:-14px;width:52px;height:20px;background:#cfd8e3;border-radius:8px 8px 0 0}
+.fd b:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:#dde5ee;border-radius:6px 6px 8px 8px}
+.fd.on b,.fd.on b:before{background:#e7b9ae}.fd.on b:after{background:#f1d2ca}
+/* 리스트 창 */
+.rows div{display:flex;align-items:center;gap:22px;padding:0 34px;height:96px;border-bottom:1.5px solid var(--line);font-size:36px;font-weight:600;letter-spacing:-.03em}
+.rows div:last-child{border-bottom:0}
+.rows .n{font:500 22px var(--mono);color:var(--mut);width:40px}
+.rows .k{margin-left:auto;font:500 20px var(--mono);color:var(--mut)}
+.mini{width:46px;height:34px;position:relative;background:#cfd8e3;border-radius:5px;flex:none}
+.mini:before{content:"";position:absolute;left:0;top:-7px;width:20px;height:9px;background:#cfd8e3;border-radius:4px 4px 0 0}
+/* 색 막대 */
+.cb{display:grid;gap:18px}
+.cb div{display:grid;grid-template-columns:330px 1fr 110px;align-items:center;gap:22px;font-size:32px;font-weight:600;letter-spacing:-.02em}
+.cb i{height:54px;border-radius:6px;border:1.5px solid rgba(29,25,20,.15)}
+.cb span:last-child{font:500 28px var(--mono);text-align:right}
+/* 말풍선 */
+.chat{display:grid;gap:26px}
+.bub{max-width:760px;padding:30px 38px;border-radius:44px;font-size:42px;line-height:1.4;font-weight:600;letter-spacing:-.03em}
+.bub.l{background:#e4dfd5;border-bottom-left-radius:12px;justify-self:start}
+.bub.r{background:var(--ink);color:#f4f1ea;border-bottom-right-radius:12px;justify-self:end}
+.meta{font:500 20px var(--mono);color:var(--mut)}
+.meta.r{justify-self:end}
+/* 스크랩 쪽지 */
+.note{position:absolute;background:#fffdf8;padding:44px 48px;width:640px;font-size:40px;font-weight:700;letter-spacing:-.03em;box-shadow:0 18px 30px -18px rgba(29,25,20,.4)}
+.note:before{content:"";position:absolute;left:50%;top:-22px;width:150px;height:44px;margin-left:-75px;background:rgba(214,206,190,.75);transform:rotate(-3deg)}
+.note .x{font:500 26px var(--mono);color:var(--red);display:block;margin-bottom:10px}
+.note .why{display:block;margin-top:12px;font-size:28px;font-weight:500;color:var(--mut)}
+/* 사진 자리 (대표님 사진이 오면 교체) */
+.ph{background:#ebe6dc;border:3px dashed #b9b0a3;display:grid;place-items:center;font:500 22px var(--mono);color:var(--mut)}
+.cut{border:10px solid #fff;box-shadow:0 14px 26px -14px rgba(29,25,20,.5)}
+.paren{font-weight:800;font-size:84px;letter-spacing:-.05em;line-height:1.3}
+.paren .ph{display:inline-grid;width:150px;height:96px;vertical-align:middle;border-radius:14px;margin:0 8px;font-size:16px}
+/* 입력창 */
+.field{display:flex;gap:16px;align-items:center}
+.field div{flex:1;height:96px;border:2px solid var(--ink);border-radius:18px;background:var(--win);display:flex;align-items:center;padding:0 32px;font:500 32px var(--mono);color:var(--mut)}
+.field b{height:96px;padding:0 40px;border-radius:18px;background:var(--ink);color:#f4f1ea;display:grid;place-items:center;font-size:34px;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+ <p class="c tl">pin insight</p><p class="c tr">01 / 07</p><p class="c bl">my pins, opened</p><p class="c br">2026.12</p>
+ <div style="position:absolute;left:80px;top:170px;right:80px">
+  <h1>모아 둔 핀을<br>전부 열어 봤어요</h1>
+  <p class="sub">저장만 하고 다시 안 보던 핀들. 거기에 내 취향이 있었어요.</p>
+ </div>
+ <div class="win" style="position:absolute;left:80px;right:80px;top:640px">
+  <div class="tb"><i></i><i></i><i></i><span>my pins</span></div>
+  <div class="folders">
+   <div class="fd on"><b></b>vlogDesign</div><div class="fd"><b></b>박스활용</div><div class="fd"><b></b>포트폴리오</div><div class="fd"><b></b>타이포</div>
+   <div class="fd"><b></b>문장</div><div class="fd"><b></b>웹디자인</div><div class="fd"><b></b>최애짤</div><div class="fd"><b></b>pilates</div>
+  </div>
+ </div>
+ <p class="hand" style="position:absolute;right:110px;top:560px;transform:rotate(-5deg)">what did I save?</p>
+</section>
+
+<!-- 2. 숫자 -->
+<section class="slide">
+ <p class="c tl">pin insight</p><p class="c tr">02 / 07</p><p class="c bl">dominant color / pin</p><p class="c br">step 1</p>
+ <div style="position:absolute;left:80px;top:170px;right:80px">
+  <h2>먼저 색부터<br>세어 봤어요</h2>
+  <p class="sub">핀마다 가장 많이 쓰인 색을 하나씩 골랐어요.</p>
+ </div>
+ <div class="cb" style="position:absolute;left:80px;right:80px;top:560px">
+  <div><span>흰색 · 아이보리</span><i style="width:100%;background:#f1eee6"></i><span>35%</span></div>
+  <div><span>회색</span><i style="width:74%;background:#b9b6ae"></i><span>26%</span></div>
+  <div><span>베이지 · 갈색</span><i style="width:29%;background:#b3a385"></i><span>10%</span></div>
+  <div><span>파랑</span><i style="width:26%;background:#7f97b4"></i><span>9%</span></div>
+  <div><span>검정</span><i style="width:17%;background:#242320"></i><span>6%</span></div>
+ </div>
+ <div style="position:absolute;left:80px;right:80px;bottom:150px;display:flex;align-items:baseline;gap:24px">
+  <span style="font-weight:800;font-size:150px;letter-spacing:-.06em;line-height:1" class="red">71%</span>
+  <span style="font-size:40px;font-weight:700;letter-spacing:-.03em">가 밝고 차분한 색이었어요</span>
+ </div>
+</section>
+
+<!-- 3. 자꾸 저장한 것 -->
+<section class="slide">
+ <p class="c tl">pin insight</p><p class="c tr">03 / 07</p><p class="c bl">patterns found</p><p class="c br">step 2</p>
+ <div style="position:absolute;left:80px;top:170px;right:80px">
+  <h2>날짜는 다른데<br>비슷한 걸 자꾸 저장했어요</h2>
+ </div>
+ <div class="win" style="position:absolute;left:80px;right:80px;top:470px">
+  <div class="tb"><i></i><i></i><i></i><span>자꾸 손이 간 것</span></div>
+  <div class="rows">
+   <div><span class="n">01</span><span class="mini"></span>컴퓨터 화면을 무대로 쓰기</div>
+   <div><span class="n">02</span><span class="mini"></span>스크랩북처럼 오려 붙이기</div>
+   <div><span class="n">03</span><span class="mini"></span>조용한 편집 페이지</div>
+   <div><span class="n">04</span><span class="mini"></span>괄호 안에 사진 넣는 글자</div>
+   <div><span class="n">05</span><span class="mini"></span>네 귀퉁이에 아주 작은 글자</div>
+   <div><span class="n">06</span><span class="mini" style="background:var(--red)"></span>흑백에 원색 하나</div>
+  </div>
+ </div>
+ <p class="hand" style="position:absolute;right:96px;bottom:110px;transform:rotate(-4deg);font-size:58px">← 이 캐러셀도 이렇게 만들었어요</p>
+</section>
+
+<!-- 4. 한 줄로 -->
+<section class="slide">
+ <p class="c tl">pin insight</p><p class="c tr">04 / 07</p><p class="c bl">in one line</p><p class="c br">step 3</p>
+ <div style="position:absolute;left:80px;top:170px;right:80px"><h2>한 줄로 하면</h2></div>
+ <div class="chat" style="position:absolute;left:80px;right:80px;top:470px">
+  <p class="bub l">그래서 네 취향이 뭔데?</p>
+  <p class="meta">오후 2:14</p>
+  <p class="bub r">조용한 바탕 위에<br>'내 컴퓨터 바탕화면'이랑<br>'스크랩북'이 섞인 기록</p>
+  <p class="meta r">읽음</p>
+  <p class="bub r">글자는 작고 단정하게<br>색은 사진에서 가져와</p>
+ </div>
+</section>
+
+<!-- 5. 뺀 것 -->
+<section class="slide">
+ <p class="c tl">pin insight</p><p class="c tr">05 / 07</p><p class="c bl">not me</p><p class="c br">step 4</p>
+ <div style="position:absolute;left:80px;top:170px;right:80px">
+  <h2>저장은 했지만<br>이건 빼기로 했어요</h2>
+  <p class="sub">보기에만 좋은 것, 일 때문에 모은 것.</p>
+ </div>
+ <p class="note" style="left:90px;top:560px;transform:rotate(-2deg)"><span class="x">× 01</span>원색 스티커로 꽉 찬 콜라주<span class="why">좋긴 한데 내가 만들 건 아니에요</span></p>
+ <p class="note" style="left:330px;top:820px;transform:rotate(2.5deg)"><span class="x">× 02</span>쿠폰·할인 같은 홍보 페이지<span class="why">일 때문에 저장한 거였어요</span></p>
+ <p class="note" style="left:120px;top:1060px;transform:rotate(-1deg);width:600px"><span class="x">× 03</span>3D · 홀로그램 · 유리 질감</p>
+</section>
+
+<!-- 6. 그 무드로 만든 예시 (사진은 Gemini로 만든 예시: carousel-plan.json → assets/dec-*.webp, 없으면 자리 표시) -->
+<section class="slide">
+ <p class="c tl">pin insight</p><p class="c tr">06 / 07</p><p class="c bl">photos: AI generated</p><p class="c br">step 5</p>
+ <div style="position:absolute;left:80px;top:170px;right:80px">
+  <h2>이 무드로<br>12월 리캡을 만들면</h2>
+  <p class="sub">사진은 AI로 만든 예시예요.</p>
+ </div>
+ <div style="position:absolute;left:80px;right:80px;top:520px">
+  <p class="paren">what I <span class="ph" data-img="dec-gift">사진</span> did<br><span class="ph" data-img="dec-cake">사진</span> in december</p>
+ </div>
+ <div class="ph cut" data-img="dec-coffee" style="position:absolute;left:110px;top:810px;width:320px;height:390px;transform:rotate(-3deg)">사진 자리</div>
+ <div class="ph cut" data-img="dec-desk" style="position:absolute;left:465px;top:840px;width:270px;height:340px;transform:rotate(2deg)">사진 자리</div>
+ <div class="win" style="position:absolute;right:70px;top:800px;width:260px">
+  <div class="tb" style="height:44px;font-size:16px"><i style="width:12px;height:12px"></i><i style="width:12px;height:12px"></i><i style="width:12px;height:12px"></i></div>
+  <div class="ph" data-img="dec-street" style="height:250px;border:0">사진 자리</div>
+ </div>
+ <p class="hand" style="position:absolute;left:520px;top:1195px;transform:rotate(-3deg);font-size:48px">coffee · 12/02</p>
+</section>
+
+<!-- 7. 해 보기 -->
+<section class="slide">
+ <p class="c tl">pin insight</p><p class="c tr">07 / 07</p><p class="c bl">try yours</p><p class="c br">link in bio</p>
+ <div style="position:absolute;left:80px;top:250px;right:80px">
+  <h1>내 핀에는<br>뭐가 있을까요?</h1>
+  <p class="sub">보드 주소만 넣으면 색부터 세어 드려요.<br>프로필 링크에서 해 볼 수 있어요.</p>
+ </div>
+ <div class="field" style="position:absolute;left:80px;right:80px;top:760px">
+  <div>pinterest.com/내아이디</div><b>열어 보기</b>
+ </div>
+ <p style="position:absolute;left:80px;bottom:150px;font-weight:800;font-size:120px;letter-spacing:-.06em;line-height:1">pin insight</p>
+</section>
+
+<script>
+// 사진이 만들어져 있으면(assets/<이름>.webp) 자리 표시 대신 넣는다
+document.querySelectorAll('[data-img]').forEach(el => {
+  const img = new Image();
+  img.onload = () => { el.textContent = ''; el.style.background = `center/cover no-repeat url(${img.src})`; el.style.borderStyle = 'solid'; el.style.borderColor = '#fff'; };
+  img.src = 'assets/' + el.dataset.img + '.webp';
+});
+</script>
+</body>
+</html>

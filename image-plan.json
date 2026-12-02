@@ -1,0 +1,43 @@
+{
+  "model": "gemini-nano-banana-2.1",
+  "style": "Soft, matte, stylized 3D product render with true materials, like a quiet editorial still life. One single object, isolated, centered with generous empty margin all around. Seen at a three-quarter angle, slightly from above. Soft diffused studio light from the top left, with one gentle soft contact shadow directly under the object. The background is a flat, seamless, evenly lit warm cream backdrop in exactly #F8F5EF, the same colour as the web page it will sit on, so the edges disappear into the page. Colours are muted and warm, taken only from this palette: dusty pink #E9B9AE, slate blue #7F97B4, sage green #8FA88A, mustard #E2C35A, rust red #A94A35, warm ink #1D1914. Every surface is clean and blank, with no lettering, numbers, logos or labels anywhere.",
+  "reference_note": "The attached screenshot is the pin insight web page this object will be placed on. Match its warm cream background, its calm muted palette and its quiet editorial mood. Do not copy anything shown in the screenshot; it only sets the look.",
+  "refs": ["ref/page-demo.png"],
+  "slots": [
+    {
+      "id": "hero-pin",
+      "where": "첫 화면 왼쪽 위 (v2 클로버 자리)",
+      "meaning": "pin insight의 '핀' 그 자체. 보드에 꽂는 압정",
+      "subject": "A single push pin with a round, matte, dusty pink ceramic head and a short brushed steel needle, lying tilted on its side as if just pulled from a corkboard.",
+      "aspect_ratio": "1:1"
+    },
+    {
+      "id": "hero-swatch",
+      "where": "첫 화면 오른쪽 (v2 꽃 자리)",
+      "meaning": "보드에서 뽑아낸 색. 리포트의 '자주 고른 색'",
+      "subject": "A small fan of five thick paper colour swatch cards, joined at one corner by a brass rivet and spread open like a fan, in dusty pink, slate blue, sage green, mustard and rust red.",
+      "aspect_ratio": "1:1"
+    },
+    {
+      "id": "hero-scrap",
+      "where": "첫 화면 왼쪽 아래 (v2 분홍 덩어리 자리)",
+      "meaning": "핀터레스트에서 모은 조각. 스크랩",
+      "subject": "A torn piece of thick mustard-yellow paper, slightly curled at the edges, held down at its top by a short strip of translucent pale masking tape.",
+      "aspect_ratio": "1:1"
+    },
+    {
+      "id": "who-loupe",
+      "where": "'직접 해 보기' 제목 왼쪽 위 (v2 요금 클로버 자리)",
+      "meaning": "핀을 한 장씩 자세히 읽는다. 분석",
+      "subject": "A small round photographer's loupe magnifier with a warm ink-black body and a clear glass lens, standing upright.",
+      "aspect_ratio": "1:1"
+    },
+    {
+      "id": "price-report",
+      "where": "'받게 되는 것' 목록 오른쪽, 스크롤하면 살짝 흔들림 (v2 십자 자리)",
+      "meaning": "받게 되는 결과물. 리포트 종이",
+      "subject": "A neat small stack of three cream report sheets, the top one showing only a few soft abstract colour blocks in the palette, held together at the top edge by a matte ink-black binder clip.",
+      "aspect_ratio": "1:1"
+    }
+  ]
+}

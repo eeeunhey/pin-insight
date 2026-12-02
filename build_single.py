@@ -1,0 +1,70 @@
+"""과제 제출 파일을 만든다: dist/1주차_미션다했다_김은혜.zip
+
+  python -X utf8 build_single.py
+
+zip 안:
+  pin-insight-데모.html  더블클릭으로 열림. 사례 분석 + 예시 계정 리포트가 들어 있다 (window.PIN_DATA)
+  과제회고.md            dist/과제회고.md 그대로
+  서버판/                python 이 있으면 아무 공개 계정이나 실제로 읽어 리포트를 만든다
+
+pins/ 폴더(남의 핀 정보 원본)는 넣지 않는다. 화면에 쓰는 핀 사진 주소와 숫자만 들어간다.
+"""
+import json
+import zipfile
+
+import demo
+
+DIST = demo.HERE / "dist"
+PAGE = DIST / "pin-insight-데모.html"
+ZIP = DIST / "1주차_미션다했다_김은혜.zip"
+HOWTO = """pin insight 서버판: 아무 공개 핀터레스트 계정이나 실제로 읽어 리포트를 만듭니다.
+
+1. Python 3 가 있어야 합니다.
+2. 처음 한 번만, 명령창에서:  pip install gallery-dl
+3. 「데모 열기.bat」을 더블클릭하면 브라우저가 열립니다 (http://127.0.0.1:8766).
+4. 맨 아래 '직접 해 보기'에 공개 프로필이나 보드 주소를 넣습니다. 핀 1,000개에 2분쯤 걸립니다.
+
+읽은 계정 정보는 서버에 남기지 않습니다. 브라우저 탭을 닫으면 사라집니다.
+작게 뜬 검은 창을 닫으면 서버가 꺼집니다.
+"""
+
+
+SRC = "pin-insight-v2.html"  # 제출할 화면 (예전 화면은 demo.html)
+ASSETS = sorted((demo.HERE / "assets").glob("*.webp"))  # gen_images.py 로 만든 이미지. 없으면 빈 목록
+
+
+def packed_page(src=SRC):
+    show = demo.showcase()
+    user = json.loads(demo.SHOWCASE.read_text(encoding="utf-8"))["user"]
+    report = {**demo.summarize(demo.collect(user, None)[0]), "user": user, "board": None}
+    data = json.dumps({"showcase": show, "report": report, "assets": [a.stem for a in ASSETS]},
+                      ensure_ascii=False).replace("</", "<\\/")
+    html = (demo.HERE / src).read_text(encoding="utf-8")
+    assert html.count("</head>") == 1
+    return html.replace("</head>", f"<script>window.PIN_DATA={data}</script></head>")
+
+
+def main():
+    html = packed_page()
+    DIST.mkdir(exist_ok=True)
+    PAGE.write_text(html, encoding="utf-8")
+    # 유료 리포트 예시 (테스트 때 보여 주는 용). 대표 본인 보드와 남의 핀 사진 주소가 들어 있어 zip에는 넣지 않는다
+    (DIST / "예시-리포트.html").write_text(packed_page("sample-report.html"), encoding="utf-8")
+    with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(PAGE.name, html)
+        z.write(DIST / "과제회고.md", "과제회고.md")
+        z.writestr("서버판/demo.html", html)  # 서버도 이 파일을 보여 준다. 사례는 파일 안 데이터, 리포트는 실제로 읽음
+        for f in ("demo.py", "analyze.py", "데모 열기.bat"):
+            z.write(demo.HERE / f, f"서버판/{f}")
+        z.writestr("서버판/읽어 주세요.txt", HOWTO)
+        for a in ASSETS:
+            z.write(a, f"assets/{a.name}")
+            z.write(a, f"서버판/assets/{a.name}")
+    with zipfile.ZipFile(ZIP) as z:
+        for i in z.infolist():
+            print(f"  {i.filename}  {i.file_size // 1024}KB")
+    print(f"{ZIP.relative_to(demo.HERE)}")
+
+
+if __name__ == "__main__":
+    main()

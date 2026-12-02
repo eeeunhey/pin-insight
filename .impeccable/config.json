@@ -1,0 +1,75 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "demo-movo.html"
+        ],
+        "createdAt": "2026-12-01T19:00:06.896Z",
+        "reason": "Claude: only hit is #8b8782 on #f8f5ef (3.3:1) on large text (aria-hidden 56px+ mega title, 26px+ scroll-reveal words), passes WCAG AA large-text 3:1"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "demo-movo.html"
+        ],
+        "createdAt": "2026-12-01T19:03:43.520Z",
+        "reason": "user confirmed: asked to keep demo.html background #f8f5ef"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "demo-movo.html"
+        ],
+        "createdAt": "2026-12-01T19:03:50.036Z",
+        "reason": "Claude: only hits were full-bleed wrappers (.stage, .pin, .tkit, .rep) whose content is positioned with its own insets or inside .wrap (20px+); checked in 1440px and 390px screenshots"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "demo.html"
+        ],
+        "createdAt": "2026-12-02T05:29:46.381Z"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pin-insight-v2.html"
+        ],
+        "createdAt": "2026-12-02T05:46:22.284Z"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pin-insight-v2.html"
+        ],
+        "createdAt": "2026-12-02T05:46:22.297Z"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sample-report.html"
+        ],
+        "createdAt": "2026-12-02T06:19:59.136Z"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "carousel.html"
+        ],
+        "createdAt": "2026-12-02T06:48:07.142Z"
+      }
+    ]
+  }
+}

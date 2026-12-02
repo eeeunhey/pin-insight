@@ -1,0 +1,18 @@
+{
+  "model": "gemini-nano-banana-2.1",
+  "style": "A casual everyday photo taken on a phone, natural soft daylight, calm and quiet mood. Muted warm palette of ivory, light grey and beige with only a hint of soft blue, matching the reference image. Simple, uncluttered composition with one clear subject. No people, no faces, no hands. No text, no lettering, no logos, no watermarks.",
+  "reference_note": "The attached image is one slide of the Instagram carousel this photo will be placed in. Match its calm, quiet palette and mood. Do not copy anything shown in it; it only sets the look.",
+  "refs": ["carousel/01-1080.png"],
+  "slots": [
+    {"id": "dec-coffee", "where": "6장 왼쪽 큰 사진 (흰 테두리)", "meaning": "12월 리캡: 카페에서의 하루",
+     "subject": "A hot latte in a plain white ceramic cup on a pale wooden café table next to a window, seen slightly from above, with a small folded paper receipt beside the cup.", "aspect_ratio": "4:5"},
+    {"id": "dec-desk", "where": "6장 가운데 사진 (흰 테두리)", "meaning": "12월 리캡: 작업한 날",
+     "subject": "A tidy desk corner with a closed silver laptop, a small open spiral notebook and a pen, soft window light falling across the desk.", "aspect_ratio": "4:5"},
+    {"id": "dec-street", "where": "6장 오른쪽 맥 창 안", "meaning": "12월 리캡: 산책한 길",
+     "subject": "A quiet winter street with bare trees and low pale buildings in late-afternoon sun, empty sidewalk.", "aspect_ratio": "1:1"},
+    {"id": "dec-gift", "where": "6장 제목 'what I ( ) did' 괄호 안", "meaning": "괄호 안 작은 사진 1",
+     "subject": "A small gift box wrapped in plain kraft paper and tied with thin twine, on a linen cloth, close-up.", "aspect_ratio": "3:2"},
+    {"id": "dec-cake", "where": "6장 제목 '( ) in december' 괄호 안", "meaning": "괄호 안 작은 사진 2",
+     "subject": "A single slice of plain sponge cake with cream on a small white plate, close-up, shallow depth of field.", "aspect_ratio": "3:2"}
+  ]
+}
