@@ -1,0 +1,6 @@
+{
+  // Cloudflare Workers: site/ 폴더만 올린다. site/ 는 build_single.py 로 다시 만든다
+  "name": "pin-insight",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}

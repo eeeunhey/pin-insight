@@ -8,6 +8,10 @@ zip 안:
   서버판/                python 이 있으면 아무 공개 계정이나 실제로 읽어 리포트를 만든다
 
 pins/ 폴더(남의 핀 정보 원본)는 넣지 않는다. 화면에 쓰는 핀 사진 주소와 숫자만 들어간다.
+
+site/ (Cloudflare 공개용, wrangler.jsonc 가 이 폴더만 올린다):
+  index.html   소개 화면. 남의 핀 사진 주소를 모두 뺐다 (대표님 결정 전까지 공개하지 않음)
+  report.html  취향 리포트. 같은 이유로 핀 사진과 '많이 저장된 핀'을 뺐다
 """
 import json
 import zipfile
@@ -44,7 +48,32 @@ def packed_page(src=SRC):
     return html.replace("</head>", f"<script>window.PIN_DATA={data}</script></head>")
 
 
+SITE = demo.HERE / "site"
+
+
+def public_pages():
+    """남의 핀 사진 주소를 뺀 공개용 두 쪽"""
+    show = demo.showcase()
+    show["hero"] = []
+    for f in show["found"] + show["filtered"]:
+        f["refs"] = []
+    user = json.loads(demo.SHOWCASE.read_text(encoding="utf-8"))["user"]
+    report = {**demo.summarize(demo.collect(user, None)[0]), "user": user, "board": None, "picks": []}
+
+    def pack(src, data):
+        body = json.dumps({**data, "public": True, "assets": []}, ensure_ascii=False).replace("</", "<\\/")
+        html = (demo.HERE / src).read_text(encoding="utf-8")
+        assert "pinimg.com" not in body
+        return html.replace("</head>", f"<script>window.PIN_DATA={body}</script></head>")
+
+    SITE.mkdir(exist_ok=True)
+    (SITE / "index.html").write_text(pack(SRC, {"showcase": show, "report": None}), encoding="utf-8")
+    (SITE / "report.html").write_text(pack("sample-report.html", {"showcase": show, "report": report}), encoding="utf-8")
+    print("site/index.html, site/report.html")
+
+
 def main():
+    public_pages()
     html = packed_page()
     DIST.mkdir(exist_ok=True)
     PAGE.write_text(html, encoding="utf-8")

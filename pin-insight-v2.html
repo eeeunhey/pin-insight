@@ -484,6 +484,7 @@ const sw=n=>SWATCH[n]||SWATCH['기타'];
 const photo=(p,alt)=>el('img',{src:p.img,alt:alt==null?(p.alt||'핀 사진'):alt,loading:'lazy',decoding:'async',referrerPolicy:'no-referrer'});
 
 /* ---------- 데이터 (대표 본인 핀으로 만든 실제 결과) ---------- */
+const PACKED=window.PIN_DATA;  // 한 파일판·공개판(build_single.py)은 서버 대신 여기에 데이터를 담는다
 const D0={colors:[],shapes:[],hero:[],found:[],filtered:[],essence:'',essence_sub:'',prompt:''};
 let D=D0;
 
@@ -631,7 +632,7 @@ function buildPrice(){
   div('pc cardx kitc',...head('Insight Kit','99,000','리포트에 더해 바로 쓰는 도구 네 가지를 드려요.',1),
    el('ol',{},el('li',{},el('b',{textContent:'+'}),'Insight Report 전부 (00~05, 10)')),mini));
  reveal($$('#pgrid .pc'))}
-{const u=location.protocol==='file:'?'취향-리포트.html':'/report-sample';$('#rep-open').href=u}
+{const u=PACKED&&PACKED.public?'report.html':location.protocol==='file:'?'취향-리포트.html':'/report-sample';$('#rep-open').href=u}
 
 /* ---------- 부드러운 스크롤 ---------- */
 let lenis=null;
@@ -661,7 +662,6 @@ function boot(d){
  D={...D0,...(d||{})};
  buildHero();buildMine();buildUse();buildPrice();scenes();
  if(G)ScrollTrigger.refresh()}
-const PACKED=window.PIN_DATA;  // 한 파일판(build_single.py)은 서버 대신 여기에 사례와 예시 리포트를 담는다
 (PACKED?Promise.resolve(PACKED.showcase):fetch('/api/showcase').then(r=>r.ok?r.json():Promise.reject())).then(boot,()=>boot(null));
 document.fonts&&document.fonts.ready.then(()=>{if(G)ScrollTrigger.refresh()});
 
@@ -698,14 +698,15 @@ form.addEventListener('submit',async e=>{
  const url=input.value.trim();
  if(!/^https?:\/\/([a-z]+\.)?pinterest\.[a-z.]+\//i.test(url))return say('pinterest.com 주소를 넣어 주세요. 예: https://www.pinterest.com/내아이디/',true);
  // 더블클릭으로 연 파일(file://)은 서버가 없으니 예시 리포트. 서버로 열면 실제로 읽는다
- if(PACKED&&location.protocol==='file:'){say('');return render({...PACKED.report,source:'sample'})}
+ if(PACKED&&PACKED.report&&location.protocol==='file:'){say('');return render({...PACKED.report,source:'sample'})}
  const kept=loadLast();
  if(kept&&kept.url===url){say('');return render({...kept.d,source:kept.d.source==='local'?'local':'cache'})}
  go.setAttribute('aria-disabled','true');go.textContent='모으는 중…';say('보드를 모으고 있어요. 핀 1,000개에 2분쯤 걸려요.');
  try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const d=await r.json();
   if(!r.ok)return say(d.error,true);say('');render(d);
   if(d.source!=='local')try{sessionStorage.setItem(LAST,JSON.stringify({url,d}))}catch{}}
- catch{if(PACKED){say('');render({...PACKED.report,source:'sample'})}  // 서버 없이 올린 경우(정적 배포): 예시 리포트
+ catch{if(PACKED&&PACKED.report){say('');render({...PACKED.report,source:'sample'})}
+  else if(PACKED&&PACKED.public)say('온라인에서는 아직 바로 세어 볼 수 없어요. 곧 열게요.',true)  // 서버 없이 올린 경우(정적 배포): 예시 리포트
   else say('데모 서버에 연결하지 못했어요. 「데모 열기.bat」이 켜져 있는지 확인해 주세요.',true)}
  finally{go.removeAttribute('aria-disabled');go.textContent='바로 세어 보기'}});
 {const kept=loadLast();if(kept){input.value=kept.url;setTimeout(()=>render({...kept.d,source:'cache'},true),0)}}  // 새로고침해도 유지, 화면은 옮기지 않음
